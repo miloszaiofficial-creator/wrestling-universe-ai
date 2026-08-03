@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wrestling Universe AI</title>
+  <style>
+    body{
+      margin:0;
+      font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+      background:#0b0b12;
+      color:#fff;
+    }
+    .container{
+      max-width:420px;
+      margin:0 auto;
+      padding:20px;
+    }
+    .card{
+      background:#141420;
+      border:1px solid #2b2b40;
+      border-radius:18px;
+      padding:18px;
+      margin-bottom:16px;
+      box-shadow:0 10px 30px rgba(0,0,0,.35);
+    }
+    h1{
+      margin:0 0 6px;
+      font-size:28px;
+      text-align:center;
+      color:#ff4fa3;
+    }
+    .subtitle{
+      text-align:center;
+      color:#b7b7c9;
+      margin-bottom:18px;
+      font-size:14px;
+    }
+    input, select, button{
+      width:100%;
+      box-sizing:border-box;
+      padding:14px;
+      border-radius:12px;
+      border:none;
+      margin-top:10px;
+      font-size:16px;
+    }
+    input, select{
+      background:#1d1d2b;
+      color:#fff;
+      border:1px solid #34344d;
+    }
+    button{
+      background:linear-gradient(135deg,#ff4fa3,#8b5cf6);
+      color:#fff;
+      font-weight:700;
+      cursor:pointer;
+    }
+    button.secondary{
+      background:#232336;
+    }
+    .hidden{display:none;}
+    .stat{
+      display:flex;
+      justify-content:space-between;
+      padding:8px 0;
+      border-bottom:1px solid #26263a;
+    }
+    .arena{
+      color:#ffd166;
+      font-weight:700;
+      margin-bottom:8px;
+    }
+    .log{
+      background:#10101a;
+      border:1px solid #2a2a3f;
+      border-radius:12px;
+      padding:12px;
+      line-height:1.5;
+      min-height:120px;
+      color:#f3f3f8;
+    }
+    .choice{
+      margin-top:10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <div id="home" class="card">
+      <h1>Wrestling Universe AI</h1>
+      <div class="subtitle">Wersja 0.1 • mobilny prototyp</div>
+      <button onclick="showCreator()">🎮 Nowa kariera</button>
+      <button class="secondary" onclick="loadCareer()">💾 Kontynuuj</button>
+    </div>
+
+    <div id="creator" class="card hidden">
+      <h2>Stwórz wrestlera</h2>
+      <input id="ringName" placeholder="Ring Name" />
+      <select id="style">
+        <option>High Flyer</option>
+        <option>Powerhouse</option>
+        <option>Technical</option>
+        <option>Brawler</option>
+        <option>Hardcore</option>
+        <option>Striker</option>
+      </select>
+      <select id="federation">
+        <option>WWE</option>
+        <option>AEW</option>
+        <option>TNA</option>
+        <option>NJPW</option>
+        <option>Indies</option>
+      </select>
+      <button onclick="startCareer()">🔥 Rozpocznij karierę</button>
+    </div>
+
+    <div id="dashboard" class="hidden">
+      <div class="card">
+        <Row style="justify-content:space-between;align-items:center;">
+          <div>
+            <h2 id="dashName" style="margin:0;"></h2>
+            <div id="dashFed" style="color:#b7b7c9;"></div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px;color:#b7b7c9;">OVR</div>
+            <div id="dashOvr" style="font-size:24px;font-weight:800;color:#ff4fa3;">67</div>
+          </div>
+        </Row>
+      </div>
+
+      <div class="card">
+        <div class="stat"><span>Popularność</span><b id="popularity">⭐</b></div>
+        <div class="stat"><span>Momentum</span><b id="momentum">0</b></div>
+        <div class="stat"><span>Wygrane</span><b id="wins">0</b></div>
+        <div class="stat"><span>Porażki</span><b id="losses">0</b></div>
+        <div class="stat"><span>XP</span><b id="xp">0</b></div>
+      </div>
+
+      <div class="card">
+        <h3>Następna walka</h3>
+        <div class="arena">RAW • Chicago • 18 000 fanów</div>
+        <button onclick="startMatch()">🎤 Wejdź na arenę</button>
+      </div>
+
+      <div class="card">
+        <button class="secondary" onclick="saveCareer()">💾 Zapisz karierę</button>
+      </div>
+    </div>
+
+    <div id="match" class="card hidden">
+      <h2>Debiut</h2>
+      <div class="log" id="matchLog"></div>
+      <div id="choices"></div>
+    </div>
+
+  </div>
+
+<script>
+let player = null;
+
+function showCreator(){
+  home.classList.add('hidden');
+  creator.classList.remove('hidden');
+}
+
+function startCareer(){
+  const name = ringName.value.trim();
+  if(!name){
+    alert('Podaj Ring Name');
+    return;
+  }
+
+  player = {
+    name,
+    style: style.value,
+    federation: federation.value,
+    ovr: 67,
+    popularity: 1,
+    momentum: 0,
+    wins: 0,
+    losses: 0,
+    xp: 0
+  };
+
+  creator.classList.add('hidden');
+  dashboard.classList.remove('hidden');
+  renderDashboard();
+}
+
+function renderDashboard(){
+  dashName.textContent = player.name;
+  dashFed.textContent = player.federation + ' • ' + player.style;
+  dashOvr.textContent = player.ovr;
+  popularity.textContent = '⭐'.repeat(player.popularity);
+  momentum.textContent = player.momentum;
+  wins.textContent = player.wins;
+  losses.textContent = player.losses;
+  xp.textContent = player.xp;
+}
+
+function startMatch(){
+  dashboard.classList.add('hidden');
+  match.classList.remove('hidden');
+
+  matchLog.innerHTML =
+    '<b>Michael Cole:</b> Ladies and gentlemen... a brand new superstar makes his debut tonight!<br><br>' +
+    'Publiczność reaguje umiarkowanym popem.<br><br>' +
+    'Twoim przeciwnikiem jest <b>Dominik Mysterio</b>.';
+
+  choices.innerHTML = `
+    <button class="choice" onclick="matchChoice('lockup')">🤼 Lock Up</button>
+    <button class="choice" onclick="matchChoice('trash')">🗣️ Trash Talk</button>
+    <button class="choice" onclick="matchChoice('attack')">💥 Attack Before Bell</button>
+    <button class="choice" onclick="matchChoice('shake')">🤝 Shake Hands</button>
+  `;
+}
+
+function matchChoice(type){
+  let text = '';
+
+  if(type === 'lockup'){
+    text = 'Rozpoczynacie klasyczny lock-up. Publiczność docenia techniczne otwarcie.';
+    player.momentum += 1;
+  }
+
+  if(type === 'trash'){
+    text = 'Popychasz Dominika i zaczynasz trash talk. Fani reagują głośniej niż wcześniej.';
+    player.popularity = Math.min(5, player.popularity + 1);
+  }
+
+  if(type === 'attack'){
+    text = 'Atakujesz przed gongiem! Arena wybucha buczeniem i krzykami.';
+    player.momentum += 2;
+  }
+
+  if(type === 'shake'){
+    text = 'Podajesz rękę. Dominik odpowiada, ale wygląda podejrzanie.';
+    player.popularity = Math.min(5, player.popularity + 1);
+  }
+
+  matchLog.innerHTML += '<br><br>' + text + '<br><br><b>Czas na finisher!</b>';
+  choices.innerHTML = `
+    <button class="choice" onclick="finishMatch(true)">🔥 Hit Finisher</button>
+    <button class="choice" onclick="finishMatch(false)">❌ Miss Finisher</button>
+  `;
+}
+
+function finishMatch(win){
+  if(win){
+    player.wins++;
+    player.xp += 25;
+    player.momentum += 3;
+    player.ovr += 1;
+
+    matchLog.innerHTML +=
+      '<br><br><b>BOOM!</b> Trafiasz swoim finisherem! 1... 2... 3!<br><br>' +
+      '🎉 <b>WYGRYWASZ SWÓJ DEBIUT!</b><br><br>' +
+      'Fani skandują twoje imię.';
+  } else {
+    player.losses++;
+    player.xp += 10;
+    player.momentum = Math.max(0, player.momentum - 1);
+
+    matchLog.innerHTML +=
+      '<br><br>Próbujesz finishera, ale Dominik kontruje! 1... 2... 3...<br><br>' +
+      '💀 <b>PRZEGRYWASZ DEBIUT.</b><br><br>' +
+      'Publiczność jest zaskoczona.';
+  }
+
+  choices.innerHTML = `
+    <button class="choice" onclick="backToDashboard()">🏠 Powrót do kariery</button>
+  `;
+}
+
+function backToDashboard(){
+  match.classList.add('hidden');
+  dashboard.classList.remove('hidden');
+  renderDashboard();
+}
+
+function saveCareer(){
+  if(!player) return;
+  localStorage.setItem('wrestlingCareer', JSON.stringify(player));
+  alert('Kariera zapisana!');
+}
+
+function loadCareer(){
+  const data = localStorage.getItem('wrestlingCareer');
+  if(!data){
+    alert('Brak zapisu kariery.');
+    return;
+  }
+  player = JSON.parse(data);
+  home.classList.add('hidden');
+  dashboard.classList.remove('hidden');
+  renderDashboard();
+}
+</script>
+</body>
+</html>
